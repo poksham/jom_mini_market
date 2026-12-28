@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kedai Runcit Mini</title>
+<meta name="claude:search" content="Permainan kedai runcit untuk kanak-kanak. Pemain memilih barang pesanan pelanggan, mengira jumlah harga dalam Ringgit dan memulangkan duit baki. Permainan matematik dan wang dengan tiga tahap.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #e6f4f1;
+  --card: #fff;
+  --ink: #17323a;
+  --wood: #b9783f;
+  --red: #d63b3b;
+  --go: #14795a;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #10252b;
+    --card: #1b373f;
+    --ink: #eef8f6;
+    color-scheme: dark;
+  }
+}
+:root[data-theme=dark] {
+  --bg: #10252b;
+  --card: #1b373f;
+  --ink: #eef8f6;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 500 18px 'Baloo 2', system-ui, sans-serif;
+  text-align: center;
+  overflow-x: hidden;
+}
+
+/* === SKRIN POSTER PERMULAAN (SPLASH SCREEN) === */
+#splash {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(16, 37, 43, 0.95);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  cursor: pointer;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+  user-select: none;
+}
+#splash.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.poster-container {
+  position: relative;
+  width: 100%;
+  max-width: 480px; /* Saiz mesra telefon */
+  aspect-ratio: 9/16;
+  max-height: 90vh;
+  box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 4px solid #fff;
+  background: #222;
+}
+.poster-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.splash-tip {
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+  margin-top: 12px;
+  background: rgba(20, 121, 90, 0.9);
+  padding: 8px 20px;
+  border-radius: 30px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  animation: pulse 1.5s infinite ease-in-out;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.progress-container {
+  width: 150px;
+  height: 6px;
+  background: rgba(255,255,255,0.3);
+  border-radius: 3px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.progress-bar {
+  width: 0%;
+  height: 100%;
+  background: #f5a623;
+  transition: width 3s linear;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+
+/* === UTAMA === */
+main {
+  max-width: 520px;
+  margin: auto;
+  padding: 0 12px 24px;
+}
+.awning {
+  height: 34px;
+  background: repeating-linear-gradient(90deg, var(--red) 0 40px, #fff 40px 80px);
+  border-radius: 0 0 20px 20px;
+}
+h1 {
+  margin: 8px 0 0;
+  font-size: 2rem;
+  font-weight: 800;
+}
+button {
+  font: 800 1rem 'Baloo 2', system-ui, sans-serif;
+  border: 0;
+  border-radius: 14px;
+  padding: 10px;
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  min-height: 48px;
+  box-shadow: 0 3px 0 rgba(0,0,0,0.1);
+  transition: transform 0.1s;
+}
+button:active {
+  transform: translateY(2px);
+}
+button:focus-visible {
+  outline: 4px solid #f5a623;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.on, .go {
+  background: var(--go);
+  color: #fff;
+}
+.say {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 12px;
+  min-height: 90px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  border-bottom: 12px solid var(--wood);
+  padding-bottom: 8px;
+  margin-top: 12px;
+}
+.shelf span {
+  display: block;
+  font-size: 2.4rem;
+}
+.money {
+  color: #fff;
+  min-width: 78px;
+}
+#msg {
+  min-height: 30px;
+  font-weight: 800;
+}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY POSTER PERMULAAN (SPLASH SCREEN) -->
+<div id="splash" onclick="dismissSplash()">
+  <div class="poster-container">
+    <!-- Menggunakan poster 9:16 yang telah dihasilkan -->
+    <img class="poster-img" src="T_QcGq4JG7PbZ43W.jpg" alt="Poster Kedai Runcit Mini">
+  </div>
+  <div class="splash-tip">
+    <span>Ketik skrin untuk terus main ⚡</span>
+  </div>
+  <div class="progress-container">
+    <div class="progress-bar" id="splash-progress"></div>
+  </div>
+</div>
+
+<main>
+  <div class="awning"></div>
+  <h1>Kedai Runcit Mini</h1>
+  <div class="row" id="levels"></div>
+  <div id="score"></div>
+  <div class="say" id="say" aria-live="polite"></div>
+  <div id="play"></div>
+  <p id="msg" aria-live="polite"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const items = [
+  ['🍎','Epal',100,150],
+  ['🍌','Pisang',100,50],
+  ['🍞','Roti',300,350],
+  ['🥛','Susu',200,250],
+  ['🥚','Telur',100,50],
+  ['🍪','Biskut',400,450],
+  ['🧃','Jus',200,150],
+  ['🍭','Gula-gula',100,50],
+  ['🧼','Sabun',300,250]
+];
+const faces = ['👧🏽','👦🏻','👵🏽','👨🏾','👩🏻','🧕🏽'];
+const coins = [[50,'50 sen','#8a6d1f'],[100,'RM1','#1f66b0'],[500,'RM5','#1d7a46'],[1000,'RM10','#c0392b']];
+let level = 0, stars = 0, want, basket, total, paid, given, face;
+const rm = s => 'RM' + (s/100).toFixed(2);
+const price = i => items[i][level == 2 ? 3 : 2];
+const pick = a => a[Math.random() * a.length | 0];
+
+function btn(parent, html, fn, cls) {
+  const b = document.createElement('button');
+  b.innerHTML = html;
+  b.className = cls || '';
+  b.onclick = fn;
+  parent.appendChild(b);
+  return b;
+}
+function row() {
+  const d = document.createElement('div');
+  d.className = 'row';
+  $('play').appendChild(d);
+  return d;
+}
+function levels() {
+  $('levels').innerHTML = '';
+  ['Mudah','Sederhana','Sukar'].forEach((n, i) => btn($('levels'), n, () => {
+    level = i;
+    levels();
+    start();
+  }, i == level ? 'on' : ''));
+}
+function start() {
+  const all = [...items.keys()].sort(() => Math.random() - .5);
+  want = all.slice(0, level ? 3 : 2);
+  basket = [];
+  face = pick(faces);
+  $('msg').textContent = '';
+  $('score').textContent = '⭐ ' + stars;
+  shop();
+}
+function shop() {
+  $('say').innerHTML = `${face} “Saya nak beli ${want.map(i => items[i][0] + ' ' + items[i][1]).join(', ')}.”<br>Bakul: ${basket.map(i => items[i][0]).join(' ') || 'kosong'}`;
+  $('play').innerHTML = '<div class="shelf"></div>';
+  items.forEach((it, i) => btn($('play').firstChild, `<span>${it[0]}</span>${it[1]}<br>${rm(price(i))}`, () => {
+    if (basket.includes(i)) return;
+    if (!want.includes(i)) {
+      $('msg').textContent = 'Pelanggan tak minta barang itu. Cuba lagi!';
+      return;
+    }
+    basket.push(i);
+    $('msg').textContent = '';
+    basket.length == want.length ? sum() : shop();
+  }));
+}
+function sum() {
+  total = want.reduce((a, i) => a + price(i), 0);
+  $('say').innerHTML = `${face} “Berapa semuanya?”<br>${want.map(i => items[i][0] + ' ' + rm(price(i))).join(' + ')}`;
+  $('play').innerHTML = '';
+  const r = row(), step = level == 2 ? 50 : 100;
+  [total, total + step, total - step].sort(() => Math.random() - .5).forEach(v => btn(r, rm(v), () => {
+    if (v != total) {
+      $('msg').textContent = 'Belum tepat. Kira semula ya!';
+      return;
+    }
+    $('msg').textContent = '';
+    level ? change() : win();
+  }));
+}
+function change() {
+  paid = total < 1000 ? 1000 : 2000;
+  given = [];
+  $('say').innerHTML = `${face} “Ini ${rm(paid)}.”<br>Jumlah ${rm(total)}. Berapa bakinya?`;
+  drawChange();
+}
+function drawChange() {
+  $('play').innerHTML = '';
+  const sumG = given.reduce((a, b) => a + b, 0);
+  const h = document.createElement('h2');
+  h.textContent = 'Baki diberi: ' + rm(sumG);
+  $('play').appendChild(h);
+  const r = row();
+  coins.forEach(([v, n, c]) => {
+    if (v == 50 && level < 2) return;
+    btn(r, n, () => {
+      given.push(v);
+      $('msg').textContent = '';
+      drawChange();
+    }, 'money').style.background = c;
+  });
+  const a = row();
+  btn(a, 'Padam', () => {
+    given.pop();
+    $('msg').textContent = '';
+    drawChange();
+  });
+  btn(a, 'Beri baki', () => {
+    if (sumG == paid - total) return win();
+    $('msg').textContent = sumG > paid - total ? 'Terlebih! Tekan Padam.' : 'Belum cukup. Tambah lagi.';
+  }, 'go');
+}
+function win() {
+  stars++;
+  $('score').textContent = '⭐ ' + stars;
+  $('say').innerHTML = `${face} 🎉 “Terima kasih, tauke!”`;
+  $('msg').textContent = 'Hebat! Dapat satu bintang.';
+  $('play').innerHTML = '';
+  btn(row(), 'Pelanggan seterusnya', start, 'go');
+}
+
+// === LOGIK DISMISS POSTER / SPLASH ===
+let splashTimer;
+function dismissSplash() {
+  clearTimeout(splashTimer);
+  const splash = $('splash');
+  if (!splash.classList.contains('hidden')) {
+    splash.classList.add('hidden');
+  }
+}
+
+// Jalankan bar masa dan pemasa 3 saat sebaik aplikasi dibuka
+window.addEventListener('DOMContentLoaded', () => {
+  // Animasi bar masa
+  setTimeout(() => {
+    const bar = $('splash-progress');
+    if (bar) bar.style.width = '100%';
+  }, 50);
+
+  // Auto-tutup selepas 3 saat (3000ms)
+  splashTimer = setTimeout(dismissSplash, 3000);
+});
+
+levels();
+start();
+</script>
+</body>
+</html>
